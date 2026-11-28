@@ -2,8 +2,8 @@
 
 | Retrieval | Service | Evaluated P3 pipeline | Same top-5 set as P3 | Mean retrieval time |
 |---|---|---|---|---|
-| Hybrid (BM25 + dense, RRF) | 80.7% | 81.3% | 84.3% | 46 ms |
-| BM25 only (CPU, CI) | 74.7% | — | — | 25 ms |
+| Hybrid (BM25 + dense, RRF) | 82.3% | 83.0% | 84.3% | 29 ms |
+| BM25 only (CPU, CI) | 76.0% | — | — | 20 ms |
 
 Questions: 300. Index version `hybrid-6822f3a88a74`.
 
@@ -11,11 +11,11 @@ Questions: 300. Index version `hybrid-6822f3a88a74`.
 
 | | Service | Evaluated P3 pipeline (hybrid) |
 |---|---|---|
-| Correct | 62.7% [57.3%, 68.0%] | 64.3% [59.0%, 69.7%] |
+| Correct | 62.7% [57.3%, 68.0%] | 65.0% [59.7%, 70.3%] |
 | Wrong | 15.0% [11.0%, 19.3%] | — |
 | Abstained | 22.3% [17.7%, 27.0%] | — |
 
-Paired difference, service minus P3, correct: -1.7 points [-4.0, +0.7] (95% bootstrap, same questions). Same label as P3 on 94.7% of questions.
+Paired difference, service minus P3, correct: -2.3 points [-5.0, +0.0] (95% bootstrap, same questions). Same label as P3 on 94.0% of questions.
 
 ### Load test (NVIDIA GeForce RTX 5060 Ti, 595.84; closed-loop clients; index `hybrid-6822f3a88a74`)
 

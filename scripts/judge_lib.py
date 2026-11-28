@@ -14,12 +14,15 @@ own style of answer. It is loaded in 4-bit (NF4) so it fits next to nothing
 else on a 16 GB card.
 """
 import json
+import sys
 from pathlib import Path
 
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from jarag.revisions import revision_of  # noqa: E402
 CFG = json.loads((ROOT / "configs" / "pipeline.json").read_text())
 
 JUDGE_INSTRUCTIONS = (
@@ -37,13 +40,14 @@ ANSWER_PREFIX = "<|channel|>final<|message|>"
 class Judge:
     def __init__(self, batch_size: int = 8):
         name = CFG["judge_model"]
-        self.tok = AutoTokenizer.from_pretrained(name, padding_side="left")
+        rev = revision_of(name)
+        self.tok = AutoTokenizer.from_pretrained(name, padding_side="left", revision=rev)
         quant = None
         if CFG["judge_4bit"]:
             quant = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
                                        bnb_4bit_compute_dtype=torch.bfloat16)
         self.model = AutoModelForCausalLM.from_pretrained(
-            name, dtype=torch.bfloat16, quantization_config=quant, device_map="cuda",
+            name, revision=rev, dtype=torch.bfloat16, quantization_config=quant, device_map="cuda",
             attn_implementation="sdpa")
         self.model.eval()
         self.id_o = self.tok.encode("O", add_special_tokens=False)

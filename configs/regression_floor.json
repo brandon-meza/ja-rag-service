@@ -1,6 +1,6 @@
 {
-  "bm25": 0.736,
+  "bm25": 0.75,
   "_source": "results/regression_bm25.json page_hit_at_k minus 0.01, rounded down",
-  "_measured": 0.7466666666666667,
+  "_measured": 0.76,
   "_index_version": "hybrid-6822f3a88a74"
 }

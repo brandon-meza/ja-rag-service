@@ -19,6 +19,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from jarag.index import load_index  # noqa: E402
+from jarag.config import Settings  # noqa: E402
+from jarag.keys import gold_page, page_of  # noqa: E402
 from jarag.retrieve import Retriever  # noqa: E402
 
 K = 5
@@ -38,17 +40,19 @@ def main() -> None:
     if a.mode == "hybrid":
         from jarag.app import _real_embedder
         emb = _real_embedder(idx.manifest["embedding_model"], a.device)
-    r = Retriever(idx, a.mode, emb)
+    s = Settings()   # the same retrieval settings (and JARAG_* overrides) the service uses
+    r = Retriever(idx, a.mode, emb, s.candidates_per_retriever, s.rrf_k)
     t0 = time.perf_counter()
     rows = []
     for i, row in q.iterrows():
         ids = r.search(row["question"], K)
-        gold = (f"{row['domain']}/{row['target_file_name']}", int(row["target_page_no"]))
-        rows.append({"qid": int(i), "chunk_ids": ids,
-                     "page_hit": any((idx.chunks[c]["doc_key"], idx.chunks[c]["page"]) == gold for c in ids),
-                     "doc_hit": any(idx.chunks[c]["doc_key"] == gold[0] for c in ids)})
+        gold = gold_page(row["domain"], row["target_file_name"], row["target_page_no"])
+        got = [page_of(idx.chunks[c]["doc_key"], idx.chunks[c]["page"]) for c in ids]
+        rows.append({"qid": int(i), "chunk_ids": ids, "page_hit": gold in got,
+                     "doc_hit": any(d == gold[0] for d, _ in got)})
     sec = time.perf_counter() - t0
     out = {"mode": a.mode, "index_version": idx.version, "n_questions": len(rows), "k": K,
+           "candidates_per_retriever": s.candidates_per_retriever, "rrf_k": s.rrf_k,
            "page_hit_at_k": sum(x["page_hit"] for x in rows) / len(rows),
            "doc_hit_at_k": sum(x["doc_hit"] for x in rows) / len(rows),
            "mean_retrieval_ms": 1000 * sec / len(rows)}

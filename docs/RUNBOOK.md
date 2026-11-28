@@ -4,7 +4,7 @@
 Native (GPU, the evaluated set-up):
 ```bash
 JARAG_INDEX_DIR=index/current uvicorn jarag.app:app_factory --factory --host 127.0.0.1 --port 8000
-curl -s localhost:8000/ready          # 503 while loading, 200 when the index and models are loaded
+curl -s localhost:8000/ready          # 200 when the index and models are loaded (see the note below)
 ```
 Container, CPU smoke image (BM25 + small model, answer quality not evaluated):
 ```bash
@@ -41,7 +41,7 @@ Environment variables with the prefix `JARAG_` (see `src/jarag/config.py`): `IND
 ## Metrics (`GET /metrics`, Prometheus text)
 | Metric | Meaning |
 |---|---|
-| `jarag_requests_total{endpoint,status}` | requests by status (200, 422 bad input, 500 generation error, 503 not ready) |
+| `jarag_requests_total{endpoint,status}` | every `/ask` response by status, counted in middleware (200; 422 bad input, from validation or the length check; 500 any server error; 503 not ready) |
 | `jarag_stage_seconds{stage}` | latency histograms: `retrieval`, `generate_batch`, `total` |
 | `jarag_batch_size` | requests per generate call (micro-batching at work when > 1) |
 | `jarag_abstentions_total` | answers that said 見つかりません |
@@ -57,7 +57,8 @@ One JSON line per request (`request_id`, `abstained`, `n_cited`, `retrieval_ms`,
 ## Common failures
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| `/ready` stays 503 | model download or load in progress | wait; check the log for the `ready` line |
+| connection refused on `/health` and `/ready` | the models and index load before the server opens its port | wait; check the log for the `ready` line |
+| `/ready` returns 503 after it was up | the generation batcher stopped (logged as `batcher_died`), or the service is shutting down | restart the service; the log line has the error |
 | `IndexIntegrityError` at start | index files changed or incomplete copy | rebuild, or activate the previous version |
 | CUDA out of memory | another GPU job running | one GPU job at a time; lower `JARAG_BATCH_MAX_SIZE` |
 | p95 latency grows with load | requests queue behind long generations | lower `JARAG_MAX_NEW_TOKENS` or add replicas |

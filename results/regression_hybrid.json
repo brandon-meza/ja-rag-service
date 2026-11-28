@@ -3,10 +3,12 @@
   "index_version": "hybrid-6822f3a88a74",
   "n_questions": 300,
   "k": 5,
-  "page_hit_at_k": 0.8066666666666666,
-  "doc_hit_at_k": 0.95,
-  "mean_retrieval_ms": 45.80656572671918,
-  "p3_page_hit_at_k": 0.8133333333333334,
+  "candidates_per_retriever": 50,
+  "rrf_k": 60,
+  "page_hit_at_k": 0.8233333333333334,
+  "doc_hit_at_k": 0.9666666666666667,
+  "mean_retrieval_ms": 28.702983097173274,
+  "p3_page_hit_at_k": 0.83,
   "same_top5_order_as_p3": 0.6333333333333333,
   "same_top5_set_as_p3": 0.8433333333333334
 }

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import sys
 import time
@@ -26,9 +27,11 @@ def activate(version: str) -> None:
     target = ROOT / "index" / version
     load_index(target, need_dense=False)                       # refuse to activate a corrupt version
     cur = ROOT / "index" / "current"
-    if cur.is_symlink() or cur.exists():
-        cur.unlink()
-    cur.symlink_to(version)
+    if cur.exists() and not cur.is_symlink():
+        raise SystemExit(f"{cur} is a real directory, not a symlink; move it away before activating a version")
+    tmp = cur.with_name(f".current.{os.getpid()}")
+    tmp.symlink_to(version)
+    os.replace(tmp, cur)   # atomic: index/current always points at a complete version
     print("index/current ->", version)
 
 
@@ -55,7 +58,9 @@ def main() -> None:
         import torch
         from sentence_transformers import SentenceTransformer
         kw = {"torch_dtype": torch.bfloat16} if a.device.startswith("cuda") else {}
-        emb = SentenceTransformer(CFG["embedding_model"], device=a.device, model_kwargs=kw)
+        from jarag.revisions import revision_of
+        emb = SentenceTransformer(CFG["embedding_model"], device=a.device, model_kwargs=kw,
+                                  revision=revision_of(CFG["embedding_model"]))
         vec = emb.encode([CFG["embedding_doc_prefix"] + c["index_text"] for c in chunks], batch_size=32,
                          normalize_embeddings=True, show_progress_bar=True)
         np.save(tmp / "dense.npy", vec.astype("float32"))

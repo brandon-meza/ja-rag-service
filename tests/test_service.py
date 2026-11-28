@@ -150,3 +150,78 @@ def test_generation_error_returns_500(tmp_path):
                      generator=FakeGenerator(fail=True), embedder=fake_embedder)
     with TestClient(app) as c:
         assert c.post("/ask", json={"question": "東京"}).status_code == 500
+
+
+def test_parse_answer_without_citation_is_not_in_range():
+    assert not parse_answer("回答です。", 5)["citations_in_range"]
+
+
+class ShortGenerator(FakeGenerator):
+    def generate_batch(self, prompts):
+        return super().generate_batch(prompts)[:-1]   # one text short
+
+
+def test_batcher_short_result_fails_instead_of_hanging():
+    async def run():
+        b = MicroBatcher(ShortGenerator(), max_size=4, max_wait_ms=20)
+        b.start()
+        res = await asyncio.wait_for(asyncio.gather(
+            *[b.submit([{"role": "user", "content": "質問: q"}]) for _ in range(3)], return_exceptions=True), 5)
+        await b.stop()
+        return res
+    assert all(isinstance(r, RuntimeError) for r in asyncio.run(run()))
+
+
+def test_batcher_survives_a_failing_metrics_callback():
+    def bad(n, sec):
+        raise ValueError("metrics down")
+
+    async def run():
+        b = MicroBatcher(FakeGenerator(), max_size=2, max_wait_ms=5, on_batch=bad)
+        b.start()
+        first = await asyncio.wait_for(b.submit([{"role": "user", "content": "質問: q"}]), 5)
+        second = await asyncio.wait_for(b.submit([{"role": "user", "content": "質問: q"}]), 5)
+        await b.stop()
+        return first, second
+    assert all(isinstance(t, str) for t in asyncio.run(run()))
+
+
+def test_stop_fails_queued_requests():
+    async def run():
+        b = MicroBatcher(FakeGenerator(), max_size=2, max_wait_ms=5)   # never started: requests stay queued
+        t = asyncio.create_task(b.submit([{"role": "user", "content": "質問: q"}]))
+        await asyncio.sleep(0)
+        b._task = asyncio.create_task(asyncio.sleep(10))
+        await b.stop()
+        return await asyncio.gather(t, return_exceptions=True)
+    assert isinstance(asyncio.run(run())[0], RuntimeError)
+
+
+class OutOfRangeGenerator(FakeGenerator):
+    def generate_batch(self, prompts):
+        return ["回答です。[3]" for _ in prompts]   # cites a passage number that was not given
+
+
+def test_citation_beyond_returned_passages_is_dropped(tmp_path):
+    from jarag.app import create_app
+    app = create_app(Settings(index_dir=make_index(tmp_path), retrieval="hybrid", device="cpu",
+                              candidates_per_retriever=1), generator=OutOfRangeGenerator(), embedder=fake_embedder)
+    with TestClient(app) as c:
+        r = c.post("/ask", json={"question": "東京", "top_k": 3})
+        assert r.status_code == 200
+        assert len(r.json()["passages"]) < 3 and r.json()["citations"] == []
+
+
+def test_request_counter_counts_every_status(client):
+    client.post("/ask", json={"question": "東京"})
+    client.post("/ask", json={"question": ""})                 # FastAPI's own 422
+    client.post("/ask", json={"question": "あ" * 501})          # handler's 422
+    text = client.get("/metrics").text
+    assert 'jarag_requests_total{endpoint="ask",status="200"} 1.0' in text
+    assert 'jarag_requests_total{endpoint="ask",status="422"} 2.0' in text
+
+
+def test_gold_key_matches_across_unicode_forms():
+    from jarag.keys import gold_page, page_of
+    assert gold_page("m", "「（a）」.pdf", 1) == page_of("m/「(a)」.pdf", 1)        # full- vs half-width brackets
+    assert gold_page("m", "a.pdf", 1) != page_of("m/a.pdf", 2)

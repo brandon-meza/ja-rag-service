@@ -10,19 +10,29 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import sys
 from pathlib import Path
 
 import httpx
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from jarag.keys import gold_page, page_of  # noqa: E402
+
 OUT = ROOT / "results" / "e2e" / "answers.jsonl"
 
 
 async def main_async(a):
     q = pd.read_csv(ROOT / "data" / "allganize" / "rag_evaluation_result.csv")
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    done = {json.loads(l)["qid"] for l in open(OUT)} if OUT.exists() else set()
+    old = [json.loads(l) for l in open(OUT)] if OUT.exists() else []
+    done = {r["qid"] for r in old}
+    if old:   # a resumed run must talk to the same index version, or the file would mix two indexes
+        served = httpx.get(f"{a.url}/ready", timeout=30).json()["index_version"]
+        stored = {r["index_version"] for r in old}
+        assert stored == {served}, f"answers.jsonl holds index {sorted(stored)}, the service serves {served}"
+
     todo = [i for i in range(len(q)) if i not in done]
     lock = asyncio.Lock()
     it = iter(todo)
@@ -33,11 +43,11 @@ async def main_async(a):
                                   headers={"x-request-id": f"e2e-{i}"}, timeout=900)
             r.raise_for_status()
             j = r.json()
-            gold = (f"{q.loc[i, 'domain']}/{q.loc[i, 'target_file_name']}", int(q.loc[i, "target_page_no"]))
+            gold = gold_page(q.loc[i, "domain"], q.loc[i, "target_file_name"], q.loc[i, "target_page_no"])
             rec = {"qid": i, "answer": j["answer"], "abstained": j["abstained"],
                    "cited": [c["n"] for c in j["citations"]],
                    "passages": [[p["doc"], p["page"]] for p in j["passages"]],
-                   "page_hit_at_5": any((p["doc"], p["page"]) == gold for p in j["passages"]),
+                   "page_hit_at_5": any(page_of(p["doc"], p["page"]) == gold for p in j["passages"]),
                    "index_version": j["index_version"], "retrieval_ms": j["retrieval_ms"],
                    "generation_ms": j["generation_ms"]}
             async with lock:

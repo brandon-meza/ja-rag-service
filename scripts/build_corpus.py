@@ -48,6 +48,10 @@ def main() -> None:
     docs = pd.read_csv(ROOT / "data" / "allganize" / "documents.csv")
     size, overlap = CFG["chunk_chars"], CFG["chunk_overlap_chars"]
     chunks, page_rows = [], []
+    missing = [f"{d['domain']}/{d['file_name']}" for _, d in docs.iterrows()
+               if not (PDF_DIR / d["domain"] / d["file_name"]).is_file()]
+    if missing:   # fetch_data.py logs unreachable PDFs as 'missing'; stop here with the list, not a stack trace
+        raise SystemExit(f"{len(missing)} PDF(s) not downloaded (see data/pdfs/download_log.csv): {missing}")
     for _, d in docs.iterrows():
         pdf = pymupdf.open(PDF_DIR / d["domain"] / d["file_name"])
         for pno, page in enumerate(pdf, start=1):  # dataset page numbers are 1-based

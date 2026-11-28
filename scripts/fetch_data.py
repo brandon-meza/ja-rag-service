@@ -10,6 +10,7 @@ documented, not assumed.
 """
 import csv
 import time
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -17,6 +18,8 @@ import requests
 from huggingface_hub import hf_hub_download
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from jarag.revisions import DATASET  # noqa: E402
 DATA = ROOT / "data"
 RAW = DATA / "allganize"
 PDF_DIR = DATA / "pdfs"
@@ -49,7 +52,7 @@ def main() -> None:
     RAW.mkdir(parents=True, exist_ok=True)
     PDF_DIR.mkdir(parents=True, exist_ok=True)
     for f in ["README.md", "documents.csv", "rag_evaluation_result.csv"]:
-        hf_hub_download("allganize/RAG-Evaluation-Dataset-JA", f, repo_type="dataset", local_dir=RAW)
+        hf_hub_download(DATASET[0], f, repo_type="dataset", local_dir=RAW, revision=DATASET[1])
 
     docs = pd.read_csv(RAW / "documents.csv")
     log_path = PDF_DIR / "download_log.csv"
