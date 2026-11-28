@@ -1,0 +1,29 @@
+{
+  "checked_at": "2026-11-26T16:45:22+09:00",
+  "image": "localhost/ja-rag-service:cpu",
+  "image_id": "8db6c346f6022c293e1",
+  "podman_healthcheck": "healthy",
+  "ready": {
+    "status": "ready",
+    "index_version": "hybrid-6822f3a88a74",
+    "retrieval": "bm25"
+  },
+  "answerable_question": {
+    "question": "火災保険の収益悪化に対し、損害保険各社はどのような収益改善策を講じているか、具体的な例を挙げて説明してください。さらに、これらの改善策がどのように保険引受利益に影響を与えたかについても教えてください。",
+    "answer": "[1] 火災保険の収益悪化の要因として、長期契約の構造的な赤字状態と自然災害の増加による再保険市場のハード化などが挙げられます。また、参考純率改定に依存した収益改善に止まっている保険会社と、独自の収益改善策を実施している保険会社との二極化が進んでいる可能性があります。損害保険各社は、参考純率改定に依存した収益改善に止まっている保険会社との二極化を克服するため、独自の収益改善策を実施しています。この改善策により、保険引受利益が恒常的にマイナスに続いていた状況を改善し、保険引受利益の増加を促しています。",
+    "abstained": false,
+    "citations": [
+      [
+        "finance/01.pdf",
+        4
+      ]
+    ],
+    "generation_ms": 23397.2
+  },
+  "out_of_scope_question": {
+    "question": "2026年のワールドカップの優勝国はどこですか？",
+    "answer": "見つかりません",
+    "abstained": true
+  },
+  "note": "CPU image: BM25 retrieval + Qwen3-0.6B. Proves the container serves real answers end to end; answer quality of this configuration is not evaluated (the evaluated set-up is the GPU path)."
+}

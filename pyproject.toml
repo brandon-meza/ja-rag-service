@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jarag"
+version = "0.1.0"
+description = "Japanese cite-or-abstain RAG served as a tested local service (FastAPI)"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+dependencies = ["fastapi", "uvicorn", "pydantic", "pydantic-settings", "prometheus-client", "numpy", "rank-bm25",
+                "fugashi", "unidic-lite"]
+
+[project.optional-dependencies]
+gpu = ["torch", "transformers", "sentence-transformers", "accelerate"]
+ops = ["mlflow", "httpx", "pymupdf", "pandas", "requests", "huggingface_hub"]
+test = ["pytest", "httpx"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

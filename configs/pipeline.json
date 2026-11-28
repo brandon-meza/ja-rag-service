@@ -1,0 +1,20 @@
+{
+  "chunk_chars": 400,
+  "chunk_overlap_chars": 100,
+  "embedding_model": "cl-nagoya/ruri-v3-310m",
+  "embedding_query_prefix": "検索クエリ: ",
+  "embedding_doc_prefix": "検索文書: ",
+  "reranker_model": "hotchpotch/japanese-reranker-cross-encoder-large-v1",
+  "rrf_k": 60,
+  "candidates_per_retriever": 50,
+  "rerank_candidates": 50,
+  "context_chunks": 5,
+  "generator_model": "Qwen/Qwen3-4B-Instruct-2507",
+  "generator_max_new_tokens": 384,
+  "generator_batch_size": 8,
+  "abstain_string": "見つかりません",
+  "judge_model": "llm-jp/llm-jp-4-8b-instruct",
+  "judge_4bit": true,
+  "bootstrap_samples": 10000,
+  "seed": 0
+}

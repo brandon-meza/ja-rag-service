@@ -1,0 +1,16 @@
+# CPU-only pins for CI (no torch): retrieval, API, data build, tests. Versions as in the jarag-svc environment.
+numpy==2.4.6
+pandas==3.1.1
+rank-bm25==0.2.2
+fugashi==1.5.2
+unidic-lite==1.0.8
+fastapi==0.165.0
+uvicorn==0.54.0
+pydantic==2.14.4
+pydantic-settings==2.16.3
+prometheus-client==0.26.0
+httpx==0.28.1
+pytest==9.2.0
+pymupdf==2.1
+requests==2.34.2
+huggingface_hub==2.4.0

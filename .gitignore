@@ -1,0 +1,10 @@
+data/
+index/
+mlruns/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+mlflow.db
+mlartifacts/
+hf-cache/

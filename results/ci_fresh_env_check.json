@@ -1,0 +1,71 @@
+{
+  "checked_at": "2026-11-27T10:32:37+09:00",
+  "clone_commit": "2e8ae63",
+  "procedure": "git clone into an empty directory, then every step of .github/workflows/ci.yml, in a newly created Python 3.11 environment whose only installs are requirements-ci.txt and this package with --no-deps. No development environment is on the path.",
+  "steps": [
+    {
+      "step": "pip install -r requirements-ci.txt && pip install --no-deps -e .",
+      "result": "installed, no build failures"
+    },
+    {
+      "step": "pytest -q",
+      "result": "15 passed"
+    },
+    {
+      "step": "python scripts/fetch_data.py",
+      "result": "PDFs available: 65 / 65",
+      "sources": {
+        "original": 58,
+        "wayback": 7
+      }
+    },
+    {
+      "step": "python scripts/build_corpus.py && sha256sum -c configs/corpus_sha256.txt",
+      "result": "data/corpus/chunks.jsonl: OK",
+      "note": "the corpus rebuilt in this environment is byte-identical to the evaluated corpus",
+      "corpus": {
+        "n_documents": 65,
+        "n_pages": 2126,
+        "n_pages_under_50_chars": 160,
+        "n_chunks": 5813,
+        "chunk_chars": 400,
+        "chunk_overlap_chars": 100
+      }
+    },
+    {
+      "step": "python scripts/build_index.py --no-dense --activate",
+      "result": "index/current -> bm25-e7be7fe20bd7",
+      "note": "mlflow not installed; build not tracked - mlflow is in the ops extra, not in requirements-ci.txt, and the build degrades without it instead of failing"
+    },
+    {
+      "step": "python scripts/regression_eval.py --mode bm25 --check",
+      "result": "ok: page_hit@5 0.747 >= floor 0.736"
+    }
+  ],
+  "retrieval_in_this_environment": {
+    "mode": "bm25",
+    "index_version": "bm25-e7be7fe20bd7",
+    "n_questions": 300,
+    "k": 5,
+    "page_hit_at_k": 0.7466666666666667,
+    "doc_hit_at_k": 0.9366666666666666,
+    "mean_retrieval_ms": 21.984229466567438
+  },
+  "retrieval_committed": {
+    "mode": "bm25",
+    "index_version": "hybrid-6822f3a88a74",
+    "n_questions": 300,
+    "k": 5,
+    "page_hit_at_k": 0.7466666666666667,
+    "doc_hit_at_k": 0.9366666666666666,
+    "mean_retrieval_ms": 25.388765340127673
+  },
+  "accuracy_metrics_identical_to_committed": {
+    "n_questions": true,
+    "k": true,
+    "page_hit_at_k": true,
+    "doc_hit_at_k": true
+  },
+  "all_passed": true,
+  "note": "results/ci_local_check.json records the same steps run earlier inside the development environment; this check additionally proves the CI install itself works from nothing. Retrieval timing differs between runs and index_version differs because the committed numbers were scored on the hybrid index in bm25 mode."
+}

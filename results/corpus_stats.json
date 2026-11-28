@@ -1,0 +1,8 @@
+{
+  "n_documents": 65,
+  "n_pages": 2126,
+  "n_pages_under_50_chars": 160,
+  "n_chunks": 5813,
+  "chunk_chars": 400,
+  "chunk_overlap_chars": 100
+}

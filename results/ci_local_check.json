@@ -1,0 +1,24 @@
+{
+  "checked_at": "2026-11-26T17:07:06+09:00",
+  "procedure": "git clone into an empty directory, then the steps of .github/workflows/ci.yml, run with the development environment on the path; the install step itself was not tested here. Superseded by ci_fresh_env_check.json, which installs from requirements-ci.txt into a new environment and fetches the PDFs as well.",
+  "steps": [
+    {
+      "step": "pytest -q",
+      "result": "15 passed"
+    },
+    {
+      "step": "python scripts/build_corpus.py && sha256sum -c configs/corpus_sha256.txt",
+      "result": "data/corpus/chunks.jsonl: OK (same corpus as the evaluation)"
+    },
+    {
+      "step": "python scripts/build_index.py --no-dense --activate",
+      "result": "built bm25 index, activated"
+    },
+    {
+      "step": "python scripts/regression_eval.py --mode bm25 --check",
+      "result": "ok: page_hit@5 0.747 >= floor 0.736"
+    }
+  ],
+  "all_passed": true,
+  "note": "The PDFs were already present, so the fetch step was a no-op here; on CI it downloads them."
+}

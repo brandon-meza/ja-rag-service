@@ -1,0 +1,22 @@
+# podman compose up    (GPU service; needs the NVIDIA container toolkit + CDI spec)
+# podman compose --profile cpu up ja-rag-cpu    (CPU smoke service)
+services:
+  ja-rag:
+    build: {context: ., dockerfile: Containerfile}
+    image: localhost/ja-rag-service:gpu
+    ports: ["127.0.0.1:8000:8000"]
+    devices: ["nvidia.com/gpu=all"]
+    volumes:
+      - ./index:/srv/index:ro
+      - ./hf-cache:/srv/hf
+    userns_mode: "keep-id:uid=10001,gid=10001"
+    environment: {JARAG_LOG_LEVEL: INFO}
+  ja-rag-cpu:
+    profiles: ["cpu"]
+    build: {context: ., dockerfile: Containerfile.cpu}
+    image: localhost/ja-rag-service:cpu
+    ports: ["127.0.0.1:8001:8000"]
+    volumes:
+      - ./index:/srv/index:ro
+      - ./hf-cache:/srv/hf
+    userns_mode: "keep-id:uid=10001,gid=10001"

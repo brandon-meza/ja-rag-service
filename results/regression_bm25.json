@@ -1,0 +1,9 @@
+{
+  "mode": "bm25",
+  "index_version": "hybrid-6822f3a88a74",
+  "n_questions": 300,
+  "k": 5,
+  "page_hit_at_k": 0.7466666666666667,
+  "doc_hit_at_k": 0.9366666666666666,
+  "mean_retrieval_ms": 25.388765340127673
+}

@@ -1,0 +1,60 @@
+{
+  "url": "http://127.0.0.1:8000",
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 32,
+      "ok": 32,
+      "errors": 0,
+      "wall_s": 138.16838658694178,
+      "throughput_rps": 0.2316014595702336,
+      "latency_p50_s": 3.58183362102136,
+      "latency_p95_s": 9.997642008244293,
+      "latency_max_s": 10.26349899196066,
+      "mean_batch_size": 1.0
+    },
+    {
+      "concurrency": 2,
+      "requests": 32,
+      "ok": 32,
+      "errors": 0,
+      "wall_s": 153.59313069400378,
+      "throughput_rps": 0.2083426508425827,
+      "latency_p50_s": 10.960216035949998,
+      "latency_p95_s": 13.277699060796294,
+      "latency_max_s": 13.360844741924666,
+      "mean_batch_size": 2.0
+    },
+    {
+      "concurrency": 4,
+      "requests": 32,
+      "ok": 32,
+      "errors": 0,
+      "wall_s": 140.7927474109456,
+      "throughput_rps": 0.2272844346633741,
+      "latency_p50_s": 18.824475952016655,
+      "latency_p95_s": 25.81193451039144,
+      "latency_max_s": 27.602363005047664,
+      "mean_batch_size": 2.4615384615384617
+    },
+    {
+      "concurrency": 8,
+      "requests": 32,
+      "ok": 32,
+      "errors": 0,
+      "wall_s": 87.29667587694712,
+      "throughput_rps": 0.36656607686994874,
+      "latency_p50_s": 22.095840508991387,
+      "latency_p95_s": 24.536542879673654,
+      "latency_max_s": 27.013221132103354,
+      "mean_batch_size": 4.0
+    }
+  ],
+  "seed": 0,
+  "index_version": "hybrid-6822f3a88a74",
+  "retrieval": "hybrid",
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 5060 Ti, 595.84",
+    "cpu": "x86_64"
+  }
+}

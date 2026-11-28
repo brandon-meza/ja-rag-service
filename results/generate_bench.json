@@ -1,0 +1,40 @@
+{
+  "n_prompts": 8,
+  "max_new_tokens": 384,
+  "prompt_tokens": [
+    1692,
+    1574,
+    1871,
+    1704,
+    1525,
+    1555,
+    1865,
+    1646
+  ],
+  "sequential_s": 27.4148446979234,
+  "batched_s": 19.623325522989035,
+  "sequential_new_tokens": [
+    100,
+    271,
+    347,
+    5,
+    52,
+    196,
+    21,
+    4
+  ],
+  "batched_new_tokens": [
+    201,
+    271,
+    338,
+    5,
+    169,
+    186,
+    21,
+    4
+  ],
+  "same_text_single_vs_batched": 4,
+  "speedup": 1.3970539634480648,
+  "sequential_tokens_per_s": 36.33068182492547,
+  "batched_tokens_per_s": 60.89691569352191
+}
